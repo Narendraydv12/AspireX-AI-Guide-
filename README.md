@@ -1,8 +1,8 @@
-# Welcome to your Lovable project
+# Welcome to our AspireX project
 
 ## Project info
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**URL**: [https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID](https://aspirex-career-companion.lovable.app)
 
 ## How can I edit this code?
 
