@@ -4,70 +4,142 @@
 
 **URL**: (https://aspirex-career-companion.lovable.app)
 
-## How can I edit this code?
+🔹 Introduction — What Aspirex Is
+Aspirex is an AI‑powered career and study guidance platform that I built to help students and young professionals make smarter academic and career decisions. Instead of getting lost in random online advice, Aspirex provides clear, personalized, and meaningful guidance through an intelligent chatbot, resume analysis, and user‑specific recommendations. The entire system is designed to stay professional, safe, and strictly focused on career development.
 
-There are several ways of editing your application.
+🔹 Purpose of the Website
+The purpose behind Aspirex is simple:
+to create a personalized digital mentor that can guide users on:
 
-**Use Lovable**
+What career paths suit them
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+What skills they should learn
 
-Changes made via Lovable will be committed automatically to this repo.
+How to improve their resume
 
-**Use your preferred IDE**
+Which study plan fits their goals
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+What steps they should take next in their journey
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+People often feel confused about “What should I do after this?”
+Aspirex becomes the assistant that answers exactly that.
 
-Follow these steps:
+🔹 Technology Used
+I built Aspirex using a modern full‑stack JavaScript ecosystem.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Frontend: React.js with a dark, futuristic theme (charcoal background, neon‑coral accents, cyan‑green highlights)
+Backend: Node.js + Express.js
+Database: MongoDB with Mongoose
+AI Integration: OpenAI API
+Security: JWT, bcrypt, CORS
+File Uploads: Multer for PDF/DOC resumes
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Every part of the stack was chosen to make the system secure, scalable, and smooth to use.
 
-# Step 3: Install the necessary dependencies.
-npm i
+🔹 UI and Theme
+The design of Aspirex is bold and modern.
+I intentionally chose:
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+Deep charcoal backgrounds for a clean professional base
 
-**Edit a file directly in GitHub**
+Neon coral for glow effects and buttons
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Cyan-green highlights for futuristic accents
 
-**Use GitHub Codespaces**
+Glass‑morphism containers for a sleek, high‑tech feel
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+The interface uses smooth animations, floating cards, glowing icons, and a chat window that feels intuitive and premium.
+It’s simple enough for anyone to use, but visually strong enough to feel like a modern AI product.
 
-## What technologies are used for this project?
+🔹 User Authentication
+Aspirex includes a complete authentication system:
 
-This project is built with:
+Users can sign up securely
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Passwords are encrypted using bcrypt
 
-## How can I deploy this project?
+JWT tokens protect private data
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+Only logged‑in users can chat with the AI or upload resumes
 
-## Can I connect a custom domain to my Lovable project?
+This makes the platform safe and personalized.
 
-Yes, you can!
+🔹 User Profile
+After logging in, users can create or update a detailed profile containing:
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Education
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Skills
+
+Interests
+
+Career goals
+
+This information helps Aspirex generate personalized suggestions instead of generic answers.
+
+🔹 AI Chatbot (Core Feature)
+The chatbot is the heart of Aspirex.
+It is designed to:
+
+Answer only career and study‑related questions
+
+Provide structured, useful guidance
+
+Suggest study paths, job roles, and learning resources
+
+Help users understand what they need to improve
+
+If someone asks anything off‑topic — like gossip, medical queries, personal questions, politics, or irrelevant content — Aspirex politely refuses and redirects them.
+
+This strict domain‑control makes Aspirex a focused and reliable mentor.
+
+🔹 Resume Upload & Analysis
+Users can upload their resume as a PDF or DOC file.
+Using Multer, the backend processes the file and extracts content.
+
+Aspirex then analyzes:
+
+Missing skills
+
+Weak points
+
+Potential improvements
+
+Relevant roles that fit the resume
+
+This becomes incredibly useful for anyone applying for internships or jobs.
+
+🔹 Chat History
+Every conversation is saved in MongoDB.
+This makes Aspirex feel like a long‑term advisor because users can always revisit past insights instead of losing them.
+
+🔹 Backend Intelligence
+Behind the scenes:
+
+Every input is validated
+
+Off-topic queries are rejected
+
+Errors are handled gracefully
+
+Sensitive data is protected
+
+AI messages go through filters before being shown
+
+The goal is to maintain a stable, safe, professional interaction at all times.
+
+🔹 The Vision Behind Aspirex
+I built Aspirex to show how AI can be used not just for conversation, but for guidance that actually helps people make real decisions.
+The platform is meant to be:
+
+Smart
+
+Reliable
+
+Useful
+
+Beautiful
+
+Professional
+
+Aspirex isn’t just a chatbot — it’s a career companion that grows with the user.
