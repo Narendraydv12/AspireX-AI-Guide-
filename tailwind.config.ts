@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -82,8 +83,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["Inter", "sans-serif"],
-        display: ["Space Grotesk", "sans-serif"],
+        sans: ["Hanken Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Bricolage Grotesque", "ui-sans-serif", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {
@@ -116,11 +117,13 @@ export default {
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-coral": "linear-gradient(135deg, hsl(var(--neon-coral)), hsl(var(--neon-pink)))",
-        "gradient-cyan": "linear-gradient(135deg, hsl(var(--cyan-green)), hsl(156 70% 40%))",
-        "glass-gradient": "linear-gradient(135deg, hsl(0 0% 100% / 0.1), hsl(0 0% 100% / 0.05))",
+        // lime -> teal -> blue brand spectrum
+        "gradient-coral": "linear-gradient(120deg, hsl(var(--primary)), hsl(var(--neon-pink)))",
+        "gradient-cyan": "linear-gradient(120deg, hsl(var(--neon-pink)), hsl(var(--accent)))",
+        "gradient-brand": "linear-gradient(110deg, hsl(var(--primary)), hsl(var(--neon-pink)) 55%, hsl(var(--accent)))",
+        "glass-gradient": "linear-gradient(135deg, hsl(0 0% 100% / 0.08), hsl(0 0% 100% / 0.02))",
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;

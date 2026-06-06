@@ -17,7 +17,7 @@ interface Message {
 }
 
 export default function Chat() {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -113,13 +113,23 @@ export default function Chat() {
     }]);
 
     try {
+      // Send the signed-in user's access token (NOT the public anon key) so the
+      // edge function can authenticate the caller and apply per-user rate limits.
+      const accessToken = session?.access_token;
+      if (!accessToken) {
+        toast.error('Your session expired. Please sign in again.');
+        setMessages(prev => prev.filter(m => m.id !== tempId));
+        return;
+      }
+
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/career-chat`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            'Authorization': `Bearer ${accessToken}`,
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           },
           body: JSON.stringify({
             messages: messages.map(m => ({ role: m.role, content: m.content })),
@@ -127,6 +137,12 @@ export default function Chat() {
           }),
         }
       );
+
+      if (response.status === 401) {
+        toast.error('Your session expired. Please sign in again.');
+        setMessages(prev => prev.filter(m => m.id !== tempId));
+        return;
+      }
 
       if (response.status === 429) {
         toast.error('Rate limit exceeded. Please try again later.');

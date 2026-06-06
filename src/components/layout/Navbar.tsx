@@ -1,20 +1,29 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Sparkles, User, LogOut, Settings, Shield, Menu, X } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Sparkles, User, LogOut, Shield, Menu, X } from 'lucide-react';
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
+
+const NAV_LINKS = [
+  { to: '/home', label: 'Home' },
+  { to: '/chat', label: 'Chat' },
+  { to: '/interview', label: 'Interview' },
+  { to: '/profile', label: 'Profile' },
+];
 
 export function Navbar() {
   const { user, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleSignOut = async () => {
@@ -22,163 +31,139 @@ export function Navbar() {
     navigate('/');
   };
 
-  const getInitials = (email: string) => {
-    return email.substring(0, 2).toUpperCase();
-  };
+  const getInitials = (email: string) => email.substring(0, 2).toUpperCase();
+
+  const links = isAdmin
+    ? [...NAV_LINKS, { to: '/admin', label: 'Admin' }]
+    : NAV_LINKS;
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-white/10">
+    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-background/70 backdrop-blur-xl">
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="relative">
-              <Sparkles className="h-8 w-8 text-primary group-hover:animate-pulse" />
-              <div className="absolute inset-0 blur-lg bg-primary/30 group-hover:bg-primary/50 transition-colors" />
+        <div className="flex h-16 items-center justify-between">
+          {/* Brand */}
+          <Link to="/" className="group flex items-center gap-2.5">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-brand text-primary-foreground transition-transform group-hover:scale-105">
+              <Sparkles className="h-5 w-5" />
             </div>
-            <span className="text-xl font-display font-bold gradient-text">
-              Aspirex
+            <span className="font-display text-xl font-bold tracking-tight">
+              Aspire<span className="gradient-text">X</span>
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-6">
+          {/* Desktop nav */}
+          <div className="hidden h-16 items-center gap-7 md:flex">
             {user ? (
               <>
-                <Link 
-                  to="/chat" 
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Chat
-                </Link>
-                <Link 
-                  to="/profile" 
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Profile
-                </Link>
-                {isAdmin && (
-                  <Link 
-                    to="/admin" 
-                    className="text-accent hover:text-accent/80 transition-colors flex items-center gap-1"
-                  >
-                    <Shield className="h-4 w-4" />
-                    Admin
-                  </Link>
-                )}
+                {links.map((l) => {
+                  const active = pathname === l.to;
+                  return (
+                    <Link
+                      key={l.to}
+                      to={l.to}
+                      className={cn(
+                        'relative flex h-16 items-center font-mono text-[11px] uppercase tracking-[0.18em] transition-colors',
+                        active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+                        l.label === 'Admin' && !active && 'text-accent/80 hover:text-accent',
+                      )}
+                    >
+                      {l.label === 'Admin' && <Shield className="mr-1.5 h-3.5 w-3.5" />}
+                      {l.label}
+                      {active && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primary" />}
+                    </Link>
+                  );
+                })}
+
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                      <Avatar className="h-10 w-10 border-2 border-primary/50">
-                        <AvatarImage src="" />
-                        <AvatarFallback className="bg-primary/20 text-primary">
+                    <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
+                      <Avatar className="h-9 w-9 border border-white/15">
+                        <AvatarFallback className="bg-white/[0.06] text-foreground text-xs font-medium">
                           {user.email ? getInitials(user.email) : 'U'}
                         </AvatarFallback>
                       </Avatar>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-56 glass" align="end">
+                  <DropdownMenuContent className="w-56 border-white/10 bg-popover/95 backdrop-blur-xl" align="end">
                     <div className="flex items-center gap-2 p-2">
                       <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-primary/20 text-primary text-sm">
+                        <AvatarFallback className="bg-gradient-brand text-primary-foreground text-xs font-semibold">
                           {user.email ? getInitials(user.email) : 'U'}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col">
-                        <span className="text-sm font-medium truncate max-w-[180px]">
-                          {user.email}
-                        </span>
-                        {isAdmin && (
-                          <span className="text-xs text-accent">Admin</span>
-                        )}
+                        <span className="max-w-[180px] truncate text-sm font-medium">{user.email}</span>
+                        {isAdmin && <span className="text-xs text-accent">Admin</span>}
                       </div>
                     </div>
-                    <DropdownMenuSeparator />
+                    <DropdownMenuSeparator className="bg-white/10" />
                     <DropdownMenuItem onClick={() => navigate('/profile')}>
-                      <User className="mr-2 h-4 w-4" />
-                      Profile
+                      <User className="mr-2 h-4 w-4" /> Profile
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate('/profile')}>
-                      <Settings className="mr-2 h-4 w-4" />
-                      Settings
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
-                      <LogOut className="mr-2 h-4 w-4" />
-                      Sign Out
+                    <DropdownMenuSeparator className="bg-white/10" />
+                    <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
+                      <LogOut className="mr-2 h-4 w-4" /> Sign out
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </>
             ) : (
               <>
-                <Link to="/auth">
-                  <Button variant="ghost">Sign In</Button>
+                <Link
+                  to="/auth"
+                  className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Sign in
                 </Link>
                 <Link to="/auth?mode=signup">
-                  <Button className="glow-coral">Get Started</Button>
+                  <Button className="h-10 px-5 font-semibold glow-coral">Get started</Button>
                 </Link>
               </>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button 
-            className="md:hidden text-foreground"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
+          {/* Mobile toggle */}
+          <button className="text-foreground md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-white/10 animate-fade-in">
+          <div className="animate-fade-in border-t border-white/10 py-4 md:hidden">
             {user ? (
-              <div className="flex flex-col gap-4">
-                <Link 
-                  to="/chat" 
-                  className="text-muted-foreground hover:text-foreground transition-colors py-2"
-                  onClick={() => setMobileMenuOpen(false)}
+              <div className="flex flex-col">
+                {links.map((l) => {
+                  const active = pathname === l.to;
+                  return (
+                    <Link
+                      key={l.to}
+                      to={l.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        'flex items-center gap-2 border-l-2 py-3 pl-4 font-mono text-xs uppercase tracking-[0.18em] transition-colors',
+                        active ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      {l.label === 'Admin' && <Shield className="h-4 w-4" />}
+                      {l.label}
+                    </Link>
+                  );
+                })}
+                <button
+                  onClick={() => { handleSignOut(); setMobileMenuOpen(false); }}
+                  className="flex items-center gap-2 py-3 pl-4 font-mono text-xs uppercase tracking-[0.18em] text-destructive"
                 >
-                  Chat
-                </Link>
-                <Link 
-                  to="/profile" 
-                  className="text-muted-foreground hover:text-foreground transition-colors py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Profile
-                </Link>
-                {isAdmin && (
-                  <Link 
-                    to="/admin" 
-                    className="text-accent hover:text-accent/80 transition-colors py-2 flex items-center gap-1"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <Shield className="h-4 w-4" />
-                    Admin
-                  </Link>
-                )}
-                <Button 
-                  variant="ghost" 
-                  className="justify-start text-destructive"
-                  onClick={() => {
-                    handleSignOut();
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sign Out
-                </Button>
+                  <LogOut className="h-4 w-4" /> Sign out
+                </button>
               </div>
             ) : (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3 px-1">
                 <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full">Sign In</Button>
+                  <Button variant="outline" className="w-full border-white/15">Sign in</Button>
                 </Link>
                 <Link to="/auth?mode=signup" onClick={() => setMobileMenuOpen(false)}>
-                  <Button className="w-full glow-coral">Get Started</Button>
+                  <Button className="w-full font-semibold glow-coral">Get started</Button>
                 </Link>
               </div>
             )}
