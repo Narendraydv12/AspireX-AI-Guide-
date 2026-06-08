@@ -1,1 +1,22 @@
 project_id = "avnhmcfrrczgmthmsupj"
+
+# Pin JWT verification in code (don't rely on the platform default). Both
+# functions also verify the user via auth.getUser() internally — the public
+# anon key alone is no longer enough to invoke them.
+[functions.career-chat]
+verify_jwt = true
+
+[functions.analyze-resume]
+verify_jwt = true
+
+[functions.mock-interview]
+verify_jwt = true
+
+[functions.generate-cover-letter]
+verify_jwt = true
+
+[functions.generate-roadmap]
+verify_jwt = true
+
+[functions.match-job]
+verify_jwt = true

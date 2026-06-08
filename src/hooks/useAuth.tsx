@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
+import { useState, useEffect, useRef, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -7,6 +7,8 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   isAdmin: boolean;
+  needsOnboarding: boolean;
+  refreshOnboarding: () => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -19,36 +21,64 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const profileCheckedFor = useRef<string | null>(null);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
+    const applySession = (session: Session | null) => {
+      setSession(session);
+      const nextUser = session?.user ?? null;
+      setUser((prev) => (prev?.id === nextUser?.id ? prev : nextUser));
+      setLoading(false);
 
-        if (session?.user) {
+      if (nextUser) {
+        // Run admin/onboarding lookups once per user — not on every refresh.
+        if (profileCheckedFor.current !== nextUser.id) {
+          profileCheckedFor.current = nextUser.id;
           setTimeout(() => {
-            checkAdminStatus(session.user.id);
+            checkAdminStatus(nextUser.id);
+            checkOnboarding(nextUser.id);
           }, 0);
-        } else {
-          setIsAdmin(false);
         }
+      } else {
+        profileCheckedFor.current = null;
+        setIsAdmin(false);
+        setNeedsOnboarding(false);
       }
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => applySession(session),
     );
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-      
-      if (session?.user) {
-        checkAdminStatus(session.user.id);
-      }
-    });
+    supabase.auth.getSession().then(({ data: { session } }) => applySession(session));
 
     return () => subscription.unsubscribe();
   }, []);
+
+  const checkOnboarding = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('career_profile')
+        .select('onboarded')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Error checking onboarding status:', error);
+        return;
+      }
+
+      // No row (older accounts) or onboarded=false => send them to onboarding.
+      setNeedsOnboarding(!data?.onboarded);
+    } catch (err) {
+      console.error('Error in checkOnboarding:', err);
+    }
+  };
+
+  const refreshOnboarding = async () => {
+    if (user) await checkOnboarding(user.id);
+  };
 
   const checkAdminStatus = async (userId: string) => {
     try {
@@ -103,10 +133,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setSession(null);
     setIsAdmin(false);
+    setNeedsOnboarding(false);
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, isAdmin, signUp, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, isAdmin, needsOnboarding, refreshOnboarding, signUp, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );
